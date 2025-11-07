@@ -1,10 +1,8 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
-from contextlib import asynccontextmanager
 import logging
 import uvicorn
-from .util.database import db_manager
 from .models.api_response import ApiResponse
 from .middleware.config import setup_middleware
 
@@ -18,24 +16,11 @@ logging.basicConfig(
 # Get logger for this module
 logger = logging.getLogger(__name__)
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Manage application lifecycle events"""
-    # Startup
-    logger.info("Starting up API...")
-    await db_manager.create_pool()
-    yield
-    # Shutdown
-    logger.info("Shutting down API...")
-    await db_manager.close_pool()
-    logger.info("Database connection pool closed")
-
 # Create FastAPI instance
 app = FastAPI(
     title="FastAPI Starter",
-    description="A clean FastAPI starter template with database connectivity",
+    description="A clean FastAPI starter template",
     version="1.0.0",
-    lifespan=lifespan,
     openapi_url="/openapi.json",
     docs_url="/docs",
     redoc_url="/redoc"
@@ -57,37 +42,12 @@ async def home(request: Request):
 @app.get("/health", response_model=ApiResponse)
 async def health_check():
     """
-    Comprehensive health check endpoint including database connectivity
+    Health check endpoint
     """
-    health_data = {
-        "app": "healthy",
-        "database": None
-    }
-    
-    # Check database health
-    try:
-        async with db_manager.get_connection() as connection:
-            # Get database version
-            version = await connection.fetchval("SELECT version()")
-            health_data["database"] = {
-                "status": "healthy",
-                "version": version
-            }
-        return ApiResponse.success(
-            data=health_data,
-            message="All systems operational"
-        )
-    except Exception as e:
-        health_data["database"] = {
-            "status": "error",
-            "error": str(e)
-        }
-        logger.error(f"Database health check failed: {e}")
-        return ApiResponse.error(
-            message="System degraded - database connection issues",
-            code=503,
-            data=health_data
-        )
+    return ApiResponse.success(
+        data={"status": "healthy"},
+        message="Service is running"
+    )
 
 if __name__ == "__main__":
     uvicorn.run(
