@@ -4,9 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
-      day: Tuesday
+      day: tuesday
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
-      day: Tuesday
+      day: tuesday
