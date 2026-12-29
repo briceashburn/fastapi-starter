@@ -1,0 +1,1 @@
+Use the repository-root `AGENTS.md` as the canonical shared guidance. Inspect relevant source and project files before editing, preserve unrelated user changes, keep the requested scope focused, and run the narrowest relevant validation. Do not publish, deploy, or change external resources unless explicitly requested.
